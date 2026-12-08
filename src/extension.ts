@@ -132,7 +132,7 @@ export function activate(context: vscode.ExtensionContext): void {
     "xlang.testSuite": testSuite,
     "xlang.explain": explainCode,
     "xlang.showLayout": () => showCompilerOutput(["--dump-layout"], "layout"),
-    "xlang.showIR": () => showCompilerOutput(["--emit=ir", "-o", "-"], "ir", "llvm"),
+    "xlang.showMIR": () => showCompilerOutput(["--dump-mir"], "mir"),
     "xlang.showHIR": () => showCompilerOutput(["--dump-hir"], "hir"),
     "xlang.showEnvironment": showEnvironment,
     "xlang.packageAdd": packageAdd,

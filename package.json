@@ -156,7 +156,7 @@
       { "command": "xlang.formatDocument", "title": "xlang: Format Document" },
       { "command": "xlang.explain", "title": "xlang: Explain Diagnostic Code" },
       { "command": "xlang.showLayout", "title": "xlang: Show Type Layouts" },
-      { "command": "xlang.showIR", "title": "xlang: Show LLVM IR" },
+      { "command": "xlang.showMIR", "title": "xlang: Show MIR" },
       { "command": "xlang.showHIR", "title": "xlang: Show HIR" },
       { "command": "xlang.showEnvironment", "title": "xlang: Show Compiler, Std and Module Roots" },
       { "command": "xlang.packageAdd", "title": "xlang: Package Add (xl pkg add)" },
@@ -199,7 +199,7 @@
         { "command": "xlang.checkFile", "when": "editorLangId == xlang" },
         { "command": "xlang.formatDocument", "when": "editorLangId == xlang" },
         { "command": "xlang.showLayout", "when": "editorLangId == xlang" },
-        { "command": "xlang.showIR", "when": "editorLangId == xlang" },
+        { "command": "xlang.showMIR", "when": "editorLangId == xlang" },
         { "command": "xlang.showHIR", "when": "editorLangId == xlang" }
       ]
     }

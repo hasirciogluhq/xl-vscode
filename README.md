@@ -28,7 +28,7 @@ xlc main.xl --check \
 | *Build Current File* | `xlc <file> -o <file without extension> <module flags>` |
 | *Run Current File* | builds to a temporary executable, then runs it in a terminal |
 | *Test Current File* / *Run Test Suite* | builds and runs every `*.test.xl`; a non-zero status fails the file |
-| *Show Type Layouts / LLVM IR / HIR* | `--dump-layout`, `--emit=ir -o -`, `--dump-hir`, shown in a new editor |
+| *Show Type Layouts / MIR / HIR* | `--dump-layout`, `--dump-mir`, `--dump-hir`, shown in a new editor |
 | *Explain Diagnostic Code* | `xlc --explain <CODE>` |
 
 `<module flags>` are `-M std=<dir> --import std -DfeatureDefaultAllocator=true`, the `-M NAME=DIR` package
@@ -114,7 +114,7 @@ Problems found in an imported file are shown on the first line of the importing 
 | **xlang: Check Current File** | `xlc --check`, output in the *xlang* channel |
 | **xlang: Test Current File** | Build and run a `*.test.xl` file (or the suite from another file) |
 | **xlang: Run Test Suite** | Build and run every `*.test.xl` under `xlang.testRoot` |
-| **xlang: Show Type Layouts / Show LLVM IR / Show HIR** | Compiler dumps of the active file |
+| **xlang: Show Type Layouts / Show MIR / Show HIR** | Compiler dumps of the active file |
 | **xlang: Explain Diagnostic Code** | `xlc --explain <CODE>` |
 | **xlang: Show Compiler, Std and Module Roots** | The compiler, std and `-M` roots in use |
 | **xlang: Package Add / Install / Update / Remove / List / Clean** | `xl pkg add\|install\|update\|remove\|list\|clean` in the project directory |
