@@ -12,9 +12,11 @@ import {
 } from "./builtins";
 import { getLanguageIndex } from "./languageIndex";
 import { listModulePaths } from "./paths";
+import { serverCompletions } from "./server";
 import { symbolToCompletion } from "./symbols";
 
-const TRIGGER_CHARS = [".", "@", "#", '"', "/", "<", ...Array.from("abcdefghijklmnopqrstuvwxyz")];
+// Not the letters: the editor asks at the start of a word by itself, and a trigger would ask the server again at every key.
+const TRIGGER_CHARS = [".", "@", "#", '"', "/", "<"];
 
 const ORIGIN_DETAIL = { std: "standard library", package: "package", local: "module" } as const;
 
@@ -23,7 +25,7 @@ export function registerCompletions(context: vscode.ExtensionContext): void {
     vscode.languages.registerCompletionItemProvider(
       "xlang",
       {
-        provideCompletionItems(document, position) {
+        async provideCompletionItems(document, position, token, request) {
           const index = getLanguageIndex();
           const line = document.lineAt(position.line).text;
           const prefix = line.slice(0, position.character);
@@ -79,29 +81,36 @@ export function registerCompletions(context: vscode.ExtensionContext): void {
           // Member access: `a.`, `self.b.`, `Color.`, `ns.`
           const member = /([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)*)\s*\.\s*(\w*)$/.exec(prefix);
           if (member) {
+            const served = await serverCompletions(document, position, request, token);
+            if (served?.length) {
+              return served;
+            }
             return index.resolveMemberAccess(document, member[1], position.line).map((sym) => symbolToCompletion(sym, "0"));
           }
 
           // `: ` / `->` / `as` / `*` / `[` / `<` / `mut`: type position.
           const typePosition = /(?::(?!=)\s*|->\s*|\bas\s+|\*\s*|\[\s*|<\s*|\bmut\s+)\w*$/.test(prefix);
 
-          const items: vscode.CompletionItem[] = [];
+          // What the compiler sees at this place first; the lists below add the names it did not give.
+          const items: vscode.CompletionItem[] = (await serverCompletions(document, position, request, token)) ?? [];
+          const given = new Set(items.map(labelOf));
+          const add = (...more: vscode.CompletionItem[]) => items.push(...more.filter((item) => !given.has(labelOf(item))));
           for (const ty of TYPES) {
-            items.push(catalogToCompletion(ty, typePosition ? "0" : "2"));
+            add(catalogToCompletion(ty, typePosition ? "0" : "2"));
           }
           for (const sym of index.visibleSymbols(document)) {
             const isType = ["struct", "class", "interface", "enum", "type"].includes(sym.kind);
-            items.push(symbolToCompletion(sym, isType ? (typePosition ? "0" : "3") : typePosition ? "4" : "1"));
+            add(symbolToCompletion(sym, isType ? (typePosition ? "0" : "3") : typePosition ? "4" : "1"));
           }
           if (typePosition) {
             return items;
           }
 
           for (const kw of KEYWORDS) {
-            items.push(catalogToCompletion(kw, "2"));
+            add(catalogToCompletion(kw, "2"));
           }
           for (const b of BUILTINS) {
-            items.push(catalogToCompletion(b, "3"));
+            add(catalogToCompletion(b, "3"));
           }
 
           const scope = index.scopeAt(document, position.line);
@@ -112,8 +121,8 @@ export function registerCompletions(context: vscode.ExtensionContext): void {
               item.sortText = `0_${name}`;
               return item;
             };
-            items.push(...scope.params.map((p) => variable(p.name, p.type)));
-            items.push(...scope.locals.filter((l) => l.line <= position.line).map((l) => variable(l.name, l.type)));
+            add(...scope.params.map((p) => variable(p.name, p.type)));
+            add(...scope.locals.filter((l) => l.line <= position.line).map((l) => variable(l.name, l.type)));
           }
           return items;
         },
@@ -142,6 +151,8 @@ function moduleCompletions(
     return item;
   });
 }
+
+const labelOf = (item: vscode.CompletionItem): string => (typeof item.label === "string" ? item.label : item.label.label);
 
 /** True when the cursor is inside an unterminated string literal on this line. */
 function isInsideString(prefix: string): boolean {

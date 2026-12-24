@@ -2,6 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { buildArgs, resolveCompilerPath, runProcess } from "./compiler";
+import { serverDiagnoses } from "./server";
 
 const DIAGNOSTIC_SOURCE = "xlc";
 
@@ -65,12 +66,12 @@ export class XlangDiagnostics {
   }
 
   /**
-   * Runs `xlc <file> --check` and publishes the result. With `fromBuffer` the unsaved editor text is
+   * Runs `xlc <file> --check` and publishes the result, unless the language server does. With `fromBuffer` the unsaved editor text is
    * checked through a temporary sibling file, so relative imports and the project keep working.
    */
   async refresh(document: vscode.TextDocument, fromBuffer = false): Promise<void> {
     const config = vscode.workspace.getConfiguration("xlang");
-    if (!config.get<boolean>("enableDiagnostics", true) || document.uri.scheme !== "file") {
+    if (serverDiagnoses() || !config.get<boolean>("enableDiagnostics", true) || document.uri.scheme !== "file") {
       this.collection.delete(document.uri);
       return;
     }
@@ -109,6 +110,10 @@ export class XlangDiagnostics {
 
     if (this.running.get(key) !== ticket) {
       return; // a newer run owns the result
+    }
+    if (serverDiagnoses()) {
+      this.collection.delete(document.uri); // the server came up meanwhile
+      return;
     }
     this.collection.set(document.uri, toDiagnostics(output, document, target));
   }
