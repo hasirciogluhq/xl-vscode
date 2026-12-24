@@ -4,6 +4,8 @@ scripts/**
 src/**
 test/**
 CLAUDE.md
+.release-please-manifest.json
+release-please-config.json
 .gitignore
 bunfig.toml
 tsconfig.json

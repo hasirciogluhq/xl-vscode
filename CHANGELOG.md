@@ -2,7 +2,9 @@
 
 All notable changes to this extension are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [Since 1.0.0]
+
+Made before release-please wrote this file; they ship in the first release after 1.0.0.
 
 ### Added
 - The build environment comes from `xl env --json <file>`: compiler, stdlib, package roots and `[build] flags`, with a built-in fallback that reads `toolchain.toml`, `xlang.toml`, `xlang.lock` and `xlang.local.toml` the same way. New setting `xlang.useXlEnv`.
