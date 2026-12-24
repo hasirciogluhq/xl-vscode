@@ -1,0 +1,32 @@
+name: release-please
+
+# release-please (https://github.com/googleapis/release-please) keeps one release pull request open
+# on main. It reads the Conventional Commits pushed since the last release, picks the next version
+# and updates .release-please-manifest.json and CHANGELOG.md. Merging that pull request tags the
+# merge commit and creates the GitHub release.
+#
+# The repository setting "Allow GitHub Actions to create and approve pull requests" (Settings,
+# Actions, General) must be on, or release-please cannot open its pull request.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: googleapis/release-please-action@v5.0.4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

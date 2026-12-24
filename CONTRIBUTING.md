@@ -6,7 +6,7 @@ The extension is licensed under the [Apache License 2.0](LICENSE). Unless you st
 
 - The compiler (`xlc`) is the authority; the extension's parser only feeds IntelliSense. Keep `project.ts`, `toml.ts` and `parser.ts` free of `vscode` imports so `bun test` covers them.
 - A new keyword, builtin, attribute, role, diagnostic code or compiler flag means updating the grammar, `builtins.ts`, `diagnosticCodes.ts`, snippets and the README in the same change.
-- Do not change `version` in a feature or fix PR. Maintainers bump it in a dedicated release commit following [Semantic Versioning](https://semver.org), together with the `CHANGELOG.md` entry. Add your change to the `Unreleased` section of the changelog.
+- Do not change `version` in a feature or fix PR. Commits are [Conventional Commits](https://www.conventionalcommits.org/); release-please sets the version ([Semantic Versioning](https://semver.org)) and the `CHANGELOG.md` entry from them.
 
 ## Workflow
 
