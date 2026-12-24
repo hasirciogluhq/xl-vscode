@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun run package
+
+  # The extension in a real VS Code with the released xl-lsp and the toolchain below.
+  integration:
+    runs-on: ubuntu-24.04
+    env:
+      XL_TAG: v1.0.0-rc.10
+      XLC_TAG: v1.0.0-rc.17
+      STD_TAG: v1.6.6
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - name: Install the toolchain
+        run: |
+          fetch() { # repo tag pattern dir
+            mkdir -p "$4"
+            gh release download "$2" -R "hasirciogluhq/$1" -p "$3" -O "$4.tar.gz"
+            tar xzf "$4.tar.gz" -C "$4"
+          }
+          cd "$RUNNER_TEMP"
+          fetch xlang "$XL_TAG" 'xl_*_linux_amd64.tar.gz' xl
+          fetch xlc "$XLC_TAG" 'xlc_*_linux_amd64.tar.gz' xlc
+          fetch xl-std "$STD_TAG" 'xl-std_*.tar.gz' std
+          dirname "$(find "$PWD/xl" -type f -name xl)" >> "$GITHUB_PATH"
+          echo "XLC=$(find "$PWD/xlc" -type f -name xlc)" >> "$GITHUB_ENV"
+          echo "XLANG_STD=$(dirname "$(find "$PWD/std" -maxdepth 2 -name index.xl)")" >> "$GITHUB_ENV"
+      - run: bun run compile
+      - run: xvfb-run -a bun run test:integration

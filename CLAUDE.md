@@ -3,7 +3,9 @@
 ## What this repo is
 - The VS Code extension for **xlang** (`.xl`, `*.test.xl`). It stands as the `xl-vscode/` git submodule of `hasirciogluhq/xlang` and references nothing of that repo's tree.
 - Features: TextMate highlighting (`syntaxes/xlang.tmLanguage.json`), snippets, completion, hover, go-to-definition, formatter, `xlc` diagnostics, run / build / test / layout / IR commands and package commands.
-- No language server: sources are parsed locally in the extension (`parser.ts`). The compiler is the authority; the parser only feeds IntelliSense.
+- The language server is **xl-lsp** (`server.ts` is its client, `serverBinary.ts` finds and downloads it). It gives diagnostics and formatting, and hover, definition and completion once its release announces them. The compiler is the authority.
+- What the server does not answer stays with the extension (`parser.ts` feeds IntelliSense, `diagnostics.ts` runs `xlc --check`). The providers here ask the server first and the client's own features are silenced in its middleware, so nothing shows twice. A new editor feature belongs in xl-lsp.
+- The server does not know the editor's compiler settings (`EDITOR_CHECK_SETTINGS`): while one is set, the extension reports the diagnostics. A new `xlang.*` setting that changes a check goes into that list.
 
 ## The compiler contract (read before touching `compiler.ts`, `diagnostics.ts`, `paths.ts`)
 - The compiler is **`xlc`** (`xlc/` submodule of the main repo). It is one command: `xlc [options] main.xl [objects...] [-o out] [--emit=exe|obj|ir|bc|header|static|shared]`. It has no `check`/`run`/`test`/`package` subcommands, no embedded stdlib and no package manager.
@@ -16,6 +18,7 @@
 - `src/extension.ts` activation, commands, watchers, status bar, quick fixes; `compiler.ts` xlc discovery and flag building; `runner.ts` run/test terminal; `diagnostics.ts` compiler runner and JSON mapping.
 - `project.ts` (manifest, lock, cache) and `toml.ts` and `parser.ts` have **no `vscode` import** so `bun test` covers them. Keep it that way.
 - `paths.ts` std root, module roots, import resolution; `languageIndex.ts` imports/members/scopes; `symbols.ts` presentation; `completions.ts`, `hover.ts`, `formatter.ts`; `builtins.ts` keyword/type/builtin/attribute/role catalog; `diagnosticCodes.ts` code titles.
+- `integration/` runs the built extension in a real VS Code with the real server (`bun run test:integration`, in CI under xvfb).
 - `scripts/build.ts` bundles to `out/`; `scripts/package.ts` builds the `.vsix`. `package.json` holds the manifest: settings (`xlang.*`), commands, menus.
 
 ## Tooling

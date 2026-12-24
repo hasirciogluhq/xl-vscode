@@ -10,6 +10,25 @@ installed: `xl lc install` puts the [`xlc`](https://github.com/hasirciogluhq/xlc
 packages, and `xl env --json <file>` tells the extension which compiler, stdlib, package roots and flags a file
 builds with.
 
+## The language server
+
+The extension starts [`xl-lsp`](https://github.com/hasirciogluhq/xl-lsp), which reports what the compiler says and formats with
+`xl fmt`. The server is `xlang.server.path`, else `xl-lsp` on `PATH`, else the newest release, which the extension downloads from
+GitHub and checks against its `checksums.txt`. It needs the `xl` tool.
+
+| Feature | With the server | Without it |
+|---------|-----------------|------------|
+| Diagnostics | `xl-lsp` | `xlc --check`, run by the extension |
+| Formatting | `xl fmt`, with `[fmt]` of `xlang.toml` | the built-in brace based formatter |
+| Hover, go to definition, completion | the server's answer once its release offers them, then the extension's | the extension's own parser |
+
+The server checks a file as `xl build` does and does not know the editor's own compiler settings. While `xlang.defines`,
+`xlang.target`, `xlang.safety`, `xlang.optLevel`, `xlang.extraArgs`, `xlang.noStd` or `xlang.diagnosticsOnType` is set, the extension
+runs the diagnostics itself. With `xlang.useXlEnv` off the server is not started.
+
+**xlang: Show Compiler, Std and Module Roots** names the server in use; **xlang: Restart Language Server** starts it again. Its log
+is the *xlang language server* output.
+
 ## How it talks to the compiler
 
 `xlc` is one command that only compiles. It has no standard library of its own, no package manager and no
@@ -24,7 +43,7 @@ xlc main.xl --check \
 
 | Task | What the extension runs |
 |------|-------------------------|
-| Diagnostics, *Check Current File* | `xlc <file> --check <module flags> --diag-format json` |
+| *Check Current File*, diagnostics without the server | `xlc <file> --check <module flags> --diag-format json` |
 | *Build Current File* | `xlc <file> -o <file without extension> <module flags>` |
 | *Run Current File* | builds to a temporary executable, then runs it in a terminal |
 | *Test Current File* / *Run Test Suite* | builds and runs every `*.test.xl`; a non-zero status fails the file |
@@ -95,15 +114,15 @@ strings, bytes `b'x'`), block and doc comments, `:=`, `..` and `..=`.
 | **Go to definition** | Symbols, members and the module file named by an import string, packages included |
 | **Locals** | Types are followed through `local x := v`, `local (q, r) = f()`, `for x, i in s`, `catch e` and `case Expr.Add(a, b)` |
 
-The extension parses `.xl` sources locally (no language server); the compiler is the authority and reports
-the real errors.
+The extension parses `.xl` sources locally and asks the language server first where it offers an answer; the compiler is the
+authority and reports the real errors.
 
 ### Diagnostics
 
-Runs `xlc --check` on open and save (and while typing when `xlang.diagnosticsOnType` is on, through a
-temporary copy next to the file). Errors and warnings keep their codes (`E0709`, `W0701`, ...), exact ranges,
+Files are checked on open and save by the language server, or by the extension without it (and while typing when
+`xlang.diagnosticsOnType` is on, through a temporary copy next to the file). Errors and warnings keep their codes (`E0709`, `W0701`, ...), exact ranges,
 the pinpoint text, `detail`, `reason`, the `fix` hint, and the labels and notes as related locations.
-Problems found in an imported file are shown on the first line of the importing file.
+The server reports a problem of an imported file in that file; the extension shows it on the first line of the importing file.
 
 ### Commands
 
@@ -119,7 +138,8 @@ Problems found in an imported file are shown on the first line of the importing 
 | **xlang: Show Compiler, Std and Module Roots** | The compiler, std and `-M` roots in use |
 | **xlang: Package Add / Install / Update / Remove / List / Clean** | `xl pkg add\|install\|update\|remove\|list\|clean` in the project directory |
 | **xlang: Toolchain Install / Update** | `xl lc install\|update`: the per-user compiler and stdlib |
-| **xlang: Format Document** | Built-in brace based formatter |
+| **xlang: Restart Language Server** | Start `xl-lsp` again |
+| **xlang: Format Document** | `xl fmt` through the server, else the built-in brace based formatter |
 
 The status bar shows the `xlc` version in use; click it for the module roots.
 
@@ -138,15 +158,18 @@ The status bar shows the `xlc` version in use; click it for the module roots.
 | `xlang.cliPath` | *(auto)* | Path to `xl`, used for `xl env`, `xl pkg` and `xl lc` (default: `xl` on `PATH`) |
 | `xlang.useXlEnv` | `true` | Ask `xl env --json` for the build environment; off = the extension reads the files itself |
 | `xlang.stdPath` | *(auto)* | Directory with the stdlib sources (`index.xl`); the strongest stdlib override (`xl env --std`) |
+| `xlang.server.enabled` | `true` | Use the language server; off = the extension does the work itself |
+| `xlang.server.path` | *(auto)* | Path to `xl-lsp` (auto: `xl-lsp` on `PATH`, then the newest release) |
+| `xlang.server.download` | `true` | Download the newest `xl-lsp` release when it is not on `PATH` |
 | `xlang.noStd` | `false` | No `-M std`, `--import std` or `-DfeatureDefaultAllocator=true` |
-| `xlang.enableDiagnostics` | `true` | Run `xlc --check` on open/save |
-| `xlang.diagnosticsOnType` | `false` | Re-check while typing (debounced) |
+| `xlang.enableDiagnostics` | `true` | Check a file on open/save |
+| `xlang.diagnosticsOnType` | `false` | Re-check while typing (debounced), by the extension |
 | `xlang.defines` | `[]` | Extra `-D NAME[=VALUE]` flags |
 | `xlang.target` | *(host)* | `--target` triple |
 | `xlang.safety` | *(compiler default)* | `--safety checked\|unchecked` |
 | `xlang.optLevel` | *(compiler default)* | `-O0`..`-O3` |
 | `xlang.extraArgs` | `[]` | Further `xlc` arguments for every call |
-| `xlang.formatter.tabSize` | `4` | Indent size of the formatter |
+| `xlang.formatter.tabSize` | `4` | Indent size of the built-in formatter |
 | `xlang.testRoot` | `test` | Folder searched for `*.test.xl` by the suite command |
 
 ## Development
@@ -155,7 +178,8 @@ The status bar shows the `xlc` version in use; click it for the module roots.
 bun install
 bun run compile      # -> out/extension.js
 bun run typecheck    # tsc --noEmit
-bun test             # parser, TOML and package resolution tests
+bun test             # tests of the modules without the VS Code API
+bun run test:integration  # the extension in a real VS Code with xl-lsp; needs xl and a toolchain
 bun run watch        # rebuild on change
 bun run package      # -> xlang-<version>.vsix
 ```
@@ -170,6 +194,8 @@ Press **F5** in VS Code to launch an Extension Development Host.
 │   ├── compiler.ts        # xlc discovery, flag building (-M, --import, -D, ...), process helper
 │   ├── runner.ts          # terminal that builds and runs programs and tests
 │   ├── diagnostics.ts     # `xlc --check --diag-format json` integration
+│   ├── server.ts          # the client of xl-lsp: starting it, and asking it before the providers here
+│   ├── serverBinary.ts    # release archives of xl-lsp: names, checksums, download (no VS Code API)
 │   ├── project.ts         # the build environment as xl env computes it: toolchain.toml, xlang.toml, xlang.lock, xlang.local.toml (no VS Code API)
 │   ├── environment.ts     # asks xl env --json, falls back to project.ts, caches per project (no VS Code API)
 │   ├── toml.ts            # reader of the TOML subset (no VS Code API)
@@ -183,6 +209,7 @@ Press **F5** in VS Code to launch an Extension Development Host.
 │   ├── diagnosticCodes.ts # titles of the compiler's diagnostic codes
 │   └── formatter.ts
 ├── test/                  # bun tests of the pure modules
+├── integration/           # test in a real VS Code
 ├── syntaxes/              # TextMate grammar
 ├── snippets/
 └── language-configuration.json

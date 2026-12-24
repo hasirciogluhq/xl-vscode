@@ -6,12 +6,12 @@ import { registerCompletions } from "./completions";
 import { buildArgs, resolveCompilerPath, runProcess } from "./compiler";
 import { XlangDiagnostics } from "./diagnostics";
 import { resetEnvironmentCache } from "./environment";
-import { formatXlangDocument } from "./formatter";
 import { registerDefinitions, registerHover } from "./hover";
 import { getLanguageIndex, resetLanguageIndex } from "./languageIndex";
 import { SOURCE_EXT, TEST_SUFFIX, resolveCliPath } from "./paths";
 import { LOCAL_NAME, MANIFEST_NAME } from "./project";
 import { type Job, runJobs } from "./runner";
+import { SERVER_SETTINGS, recheckWithServer, registerFormatter, restartServer, serverStatus, stopServer } from "./server";
 
 let diagnostics: XlangDiagnostics | undefined;
 let output: vscode.OutputChannel | undefined;
@@ -21,13 +21,15 @@ const EXE = process.platform === "win32" ? ".exe" : "";
 const isTestFile = (filePath: string): boolean => filePath.endsWith(TEST_SUFFIX);
 const xlangDocuments = () => vscode.workspace.textDocuments.filter((d) => d.languageId === "xlang");
 
-export function activate(context: vscode.ExtensionContext): void {
+/** Returns `serverStatus` for the integration test. */
+export function activate(context: vscode.ExtensionContext): { serverStatus: () => string } {
   const collection = vscode.languages.createDiagnosticCollection("xlang");
   diagnostics = new XlangDiagnostics(collection);
   output = vscode.window.createOutputChannel("xlang");
   status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 50);
   status.command = "xlang.showEnvironment";
-  context.subscriptions.push(collection, output, status, { dispose: () => diagnostics?.dispose() });
+  const serverOutput = vscode.window.createOutputChannel("xlang language server");
+  context.subscriptions.push(collection, output, serverOutput, status, { dispose: () => diagnostics?.dispose() });
 
   const refreshCompiler = async () => {
     const compiler = await resolveCompilerPath();
@@ -41,8 +43,16 @@ export function activate(context: vscode.ExtensionContext): void {
     resetEnvironmentCache();
     resetLanguageIndex();
     void refreshCompiler();
-    xlangDocuments().forEach((doc) => void diagnostics?.refresh(doc));
+    checkOpenDocuments();
   };
+
+  const formatter = registerFormatter();
+  const startServer = () =>
+    restartServer(context, serverOutput, () => {
+      formatter.update();
+      // The server checks what is open when it starts; this clears or renews what the extension reported.
+      xlangDocuments().forEach((doc) => void diagnostics?.refresh(doc));
+    });
 
   const refreshIndex = (doc: vscode.TextDocument) => {
     if (doc.languageId === "xlang") {
@@ -93,6 +103,9 @@ export function activate(context: vscode.ExtensionContext): void {
       if (event.affectsConfiguration("xlang")) {
         projectChanged();
       }
+      if (SERVER_SETTINGS.some((name) => event.affectsConfiguration(name))) {
+        void startServer();
+      }
     }),
     vscode.window.onDidChangeActiveTextEditor((editor) => {
       if (editor?.document.languageId === "xlang") {
@@ -103,17 +116,14 @@ export function activate(context: vscode.ExtensionContext): void {
     })
   );
 
-  xlangDocuments().forEach((doc) => void diagnostics?.refresh(doc));
+  checkOpenDocuments();
+  void startServer();
   if (vscode.window.activeTextEditor?.document.languageId === "xlang") {
     status.show();
   }
 
   context.subscriptions.push(
-    vscode.languages.registerDocumentFormattingEditProvider("xlang", {
-      provideDocumentFormattingEdits(document) {
-        return formatXlangDocument(document, vscode.workspace.getConfiguration("xlang").get<number>("formatter.tabSize", 4));
-      },
-    }),
+    formatter,
     vscode.languages.registerCodeActionsProvider("xlang", new PackageActions(), {
       providedCodeActionKinds: [vscode.CodeActionKind.QuickFix],
     })
@@ -135,6 +145,7 @@ export function activate(context: vscode.ExtensionContext): void {
     "xlang.showMIR": () => showCompilerOutput(["--dump-mir"], "mir"),
     "xlang.showHIR": () => showCompilerOutput(["--dump-hir"], "hir"),
     "xlang.showEnvironment": showEnvironment,
+    "xlang.restartServer": startServer,
     "xlang.packageAdd": packageAdd,
     "xlang.packageInstall": (spec?: string) => packageInstall(spec),
     "xlang.packageUpdate": () => packageCommand(["update"]),
@@ -147,12 +158,20 @@ export function activate(context: vscode.ExtensionContext): void {
   for (const [id, handler] of Object.entries(commands)) {
     context.subscriptions.push(vscode.commands.registerCommand(id, handler));
   }
+  return { serverStatus };
 }
 
-export function deactivate(): void {
+export function deactivate(): Promise<void> {
   diagnostics?.dispose();
   diagnostics = undefined;
   resetLanguageIndex();
+  return stopServer();
+}
+
+/** Checks every open document again, by the language server or by the extension, whichever reports the diagnostics now. */
+function checkOpenDocuments(): void {
+  recheckWithServer();
+  xlangDocuments().forEach((doc) => void diagnostics?.refresh(doc));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -182,7 +201,7 @@ async function updateStatus(compiler: string): Promise<void> {
 async function showEnvironment(): Promise<void> {
   const file = vscode.window.activeTextEditor?.document.uri.fsPath;
   const compiler = await resolveCompilerPath(file);
-  const lines = [`compiler:  ${compiler} (${(await compilerVersion(compiler)) ?? "not found"})`, `cli:       ${resolveCliPath()}`];
+  const lines = [`compiler:  ${compiler} (${(await compilerVersion(compiler)) ?? "not found"})`, `cli:       ${resolveCliPath()}`, `server:    ${serverStatus()}`];
   if (file && path.isAbsolute(file)) {
     const { args, context } = buildArgs(file, compiler);
     const env = context.environment;
@@ -408,7 +427,7 @@ function projectChangedSoon(): void {
   resetEnvironmentCache();
   resetLanguageIndex();
   void resolveCompilerPath().then((compiler) => getLanguageIndex().setCompilerPath(compiler));
-  xlangDocuments().forEach((doc) => void diagnostics?.refresh(doc));
+  checkOpenDocuments();
 }
 
 async function packageAdd(): Promise<void> {

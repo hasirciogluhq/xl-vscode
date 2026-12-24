@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import { catalogToHover, findCatalogEntry } from "./builtins";
 import { DIAGNOSTIC_CODES } from "./diagnosticCodes";
 import { getLanguageIndex } from "./languageIndex";
+import { serverDefinition, serverHover } from "./server";
 import { symbolToHover } from "./symbols";
 
 const IDENT = /[A-Za-z_]\w*/;
@@ -10,7 +11,7 @@ const CODE = /\b[EW]\d{4}\b/;
 export function registerHover(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.languages.registerHoverProvider("xlang", {
-      provideHover(document, position) {
+      async provideHover(document, position, token) {
         const index = getLanguageIndex();
 
         const codeRange = document.getWordRangeAtPosition(position, CODE);
@@ -30,6 +31,11 @@ export function registerHover(context: vscode.ExtensionContext): void {
           return null;
         }
         const name = document.getText(word);
+
+        const served = await serverHover(document, position, token);
+        if (served) {
+          return served;
+        }
 
         // `a.b`: resolve through the type of `a`.
         const before = document.lineAt(position.line).text.slice(0, word.start.character);
@@ -61,7 +67,7 @@ export function registerHover(context: vscode.ExtensionContext): void {
 export function registerDefinitions(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.languages.registerDefinitionProvider("xlang", {
-      provideDefinition(document, position) {
+      async provideDefinition(document, position, token) {
         const index = getLanguageIndex();
 
         // A module path inside an import string jumps to the module file.
@@ -80,6 +86,10 @@ export function registerDefinitions(context: vscode.ExtensionContext): void {
         const word = document.getWordRangeAtPosition(position, IDENT);
         if (!word) {
           return null;
+        }
+        const served = await serverDefinition(document, position, token);
+        if (served) {
+          return served;
         }
         const name = document.getText(word);
         const before = lineText.slice(0, word.start.character);
