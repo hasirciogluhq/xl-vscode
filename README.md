@@ -12,7 +12,7 @@ builds with.
 
 ## Install
 
-Install [Xlang Language Support](https://marketplace.visualstudio.com/items?itemName=hasircioglu.xl-vscode) from the VS Code Marketplace,
+Install [Xlang (xlc + xl-lsp)](https://marketplace.visualstudio.com/items?itemName=hasircioglu.xl-vscode) from the VS Code Marketplace,
 or run `code --install-extension hasircioglu.xl-vscode`. For another editor, take the `.vsix` of the newest
 [release](https://github.com/hasirciogluhq/xl-vscode/releases) and run *Extensions: Install from VSIX...*. The compiler and the stdlib come from the `xl` tool
 ([installation](https://hasirciogluhq.github.io/xlang-docs/compiler/install/)).

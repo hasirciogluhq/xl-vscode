@@ -1,6 +1,6 @@
 {
   "name": "xl-vscode",
-  "displayName": "Xlang Language Support",
+  "displayName": "Xlang (xlc + xl-lsp)",
   "description": "Syntax highlighting, IntelliSense with package-aware module resolution, snippets, xlc diagnostics, formatting and run/build/test/package commands for the xlang programming language",
   "version": "2.0.3",
   "publisher": "hasircioglu",
