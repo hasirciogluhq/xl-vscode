@@ -26,7 +26,7 @@ The extension is licensed under the [Apache License 2.0](LICENSE). Unless you st
 Open VSX once that is set up. Publishing a tag again is *Actions → publish → Run workflow*.
 
 **VS Code Marketplace**: the publisher is [`hasircioglu`](https://marketplace.visualstudio.com/manage/publishers/hasircioglu), the
-`publisher` of `package.json`. It trusts `publish.yml` of this repository
+`publisher` of `package.json`; the extension is `hasircioglu.xl-vscode`, because the name `xlang` is taken there. It trusts `publish.yml` of this repository
 ([trusted publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)), so there is no token; renaming the
 workflow or the repository needs a new policy there.
 
