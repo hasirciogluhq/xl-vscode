@@ -3,7 +3,7 @@
   "displayName": "xlang",
   "description": "Syntax highlighting, IntelliSense with package-aware module resolution, snippets, xlc diagnostics, formatting and run/build/test/package commands for the xlang programming language",
   "version": "2.0.1",
-  "publisher": "xlang",
+  "publisher": "hasircioglu",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

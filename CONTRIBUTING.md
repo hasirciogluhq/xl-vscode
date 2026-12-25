@@ -22,23 +22,19 @@ The extension is licensed under the [Apache License 2.0](LICENSE). Unless you st
 
 ## Publishing
 
-`publish.yml` runs for every release: it attaches the `.vsix` to the GitHub release and publishes it to each marketplace whose
-repository variable is `true`. Publishing a tag again is *Actions → publish → Run workflow*. A marketplace is set up once, by the
-owner of the account:
+`publish.yml` runs for every release: it attaches the `.vsix` to the GitHub release and publishes it to the VS Code Marketplace, and to
+Open VSX once that is set up. Publishing a tag again is *Actions → publish → Run workflow*.
 
-**VS Code Marketplace** (no token: [trusted publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension))
-
-1. Sign in at <https://marketplace.visualstudio.com/manage> with a Microsoft account and create a publisher. Its ID cannot be changed
-   later and must equal `publisher` in `package.json` (`xlang`); when that ID is taken, choose another and change `package.json`.
-2. In the publisher, *Trusted Publishing → Create*: repository owner `hasirciogluhq`, repository `xl-vscode`, workflow `publish.yml`,
-   no environment.
-3. In this repository, *Settings → Secrets and variables → Actions → Variables*: `PUBLISH_MARKETPLACE` = `true`.
+**VS Code Marketplace**: the publisher is [`hasircioglu`](https://marketplace.visualstudio.com/manage/publishers/hasircioglu), the
+`publisher` of `package.json`. It trusts `publish.yml` of this repository
+([trusted publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)), so there is no token; renaming the
+workflow or the repository needs a new policy there.
 
 **Open VSX** (Cursor, VSCodium, Windsurf and others)
 
 1. Create an account at <https://accounts.eclipse.org> with your GitHub user name in its profile, sign in at <https://open-vsx.org> with
    GitHub, connect the Eclipse account in the profile there and sign the Publisher Agreement.
-2. Generate a token under *Access Tokens* and create the namespace: `npx ovsx create-namespace xlang -p <token>` (the `publisher` of
+2. Generate a token under *Access Tokens* and create the namespace: `npx ovsx create-namespace hasircioglu -p <token>` (the `publisher` of
    `package.json`).
 3. In this repository, add the token as the Actions secret `OVSX_PAT` and the variable `PUBLISH_OPEN_VSX` = `true`. After the first
    version, a trusted publisher (*Settings → Trusted Publishers* on open-vsx.org, workflow `publish.yml`) can replace the secret.
