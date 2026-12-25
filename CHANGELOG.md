@@ -2,6 +2,13 @@
 
 All notable changes to this extension are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org).
 
+## [2.0.2](https://github.com/hasirciogluhq/xl-vscode/compare/v2.0.1...v2.0.2) (2026-12-25)
+
+
+### Fixed
+
+* publish as hasircioglu.xlang ([472e872](https://github.com/hasirciogluhq/xl-vscode/commit/472e8723696b065999d4b5e40da8f27310fc53c1))
+
 ## [2.0.1](https://github.com/hasirciogluhq/xl-vscode/compare/v2.0.0...v2.0.1) (2026-12-25)
 
 
