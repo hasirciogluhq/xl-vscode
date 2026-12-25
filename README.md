@@ -10,6 +10,13 @@ installed: `xl lc install` puts the [`xlc`](https://github.com/hasirciogluhq/xlc
 packages, and `xl env --json <file>` tells the extension which compiler, stdlib, package roots and flags a file
 builds with.
 
+## Install
+
+Until the extension is in the VS Code Marketplace and Open VSX, take the `.vsix` of the newest
+[release](https://github.com/hasirciogluhq/xl-vscode/releases) and run *Extensions: Install from VSIX...*, or
+`code --install-extension xlang-<version>.vsix`. The compiler and the stdlib come from the `xl` tool
+([installation](https://hasirciogluhq.github.io/xlang-docs/compiler/install/)).
+
 ## The language server
 
 The extension starts [`xl-lsp`](https://github.com/hasirciogluhq/xl-lsp), which reports what the compiler says and formats with
@@ -95,7 +102,7 @@ An import of a package that is not installed gets a quick fix: *Install package 
 ### Highlighting
 
 Keywords and control flow (`while`, `do`, `for`, `in`, `break`, `continue`, labels, `switch`, `defer`, `try`,
-``catch`, `unsafe`), declarations (`fn`, `struct`, `class`, `interface`, `impl` for an interface and inherent
+`catch`, `unsafe`), declarations (`fn`, `struct`, `class`, `interface`, `impl` for an interface and inherent
 `impl<T> Type<T>`, `enum`, `type`, `define`, `const`, `global`, `register`, `new`, `delete`), operator functions
 (`fn +`, `fn []=`, `fn ()`), closures (`|x| x * 2`, `move |x| { }`), the `?` operator, types (`i8`..`i64`,
 `isize`, `u8`..`u64`, `usize`, `f32`, `f64`, `bool`, `void`, `str`, `*T`, `[]T`, `[]mut T`, `[T; N]`, tuples),
@@ -120,7 +127,7 @@ authority and reports the real errors.
 ### Diagnostics
 
 Files are checked on open and save by the language server, or by the extension without it (and while typing when
-`xlang.diagnosticsOnType` is on, through a temporary copy next to the file). Errors and warnings keep their codes (`E0709`, `W0701`, ...), exact ranges,
+`xlang.diagnosticsOnType` is on, through a temporary copy next to the file). Errors and warnings keep their codes (`E0709`, `W0601`, ...), exact ranges,
 the pinpoint text, `detail`, `reason`, the `fix` hint, and the labels and notes as related locations.
 The server reports a problem of an imported file in that file; the extension shows it on the first line of the importing file.
 
@@ -141,12 +148,15 @@ The server reports a problem of an imported file in that file; the extension sho
 | **xlang: Restart Language Server** | Start `xl-lsp` again |
 | **xlang: Format Document** | `xl fmt` through the server, else the built-in brace based formatter |
 
+*Run* above `@entry`, *Run Tests* above the entry of a `*.test.xl` file and *Run Test* above each `@test` function run it in a
+terminal (`editor.codeLens`). An inline test is built with `xlc --test` and needs a stdlib with the test runner.
+
 The status bar shows the `xlc` version in use; click it for the module roots.
 
 ### Snippets
 
 `fn`, `fng`, `main`, `init`, `fini`, `local`, `locali`, `tuple`, `const`, `struct`, `class`, `classdrop`,
-`interface`, `impl`, `impltype`, `fnop`, `closure`, `move`, `enum`, `enump`, `enumg`, `switchp`, `define`, `if`, `while`, `for`, `forin`, `foreach`,
+`interface`, `impl`, `impltype`, `fnop`, `test`, `proof`, `fncontract`, `macro`, `closure`, `move`, `enum`, `enump`, `enumg`, `switchp`, `define`, `if`, `while`, `for`, `forin`, `foreach`,
 `switch`, `defer`, `try`, `new`, `delete`, `from`, `importpkg`, `declare`, `library`, `registerpanic`,
 `registeralloc`, `#if`, `testfile`, and more: see `snippets/xlang.json`.
 
@@ -192,6 +202,7 @@ Press **F5** in VS Code to launch an Extension Development Host.
 ├── src/
 │   ├── extension.ts       # activation, commands, watchers, status bar, quick fixes
 │   ├── compiler.ts        # xlc discovery, flag building (-M, --import, -D, ...), process helper
+│   ├── runnables.ts       # the `@entry` and `@test` functions of a source (no VS Code API)
 │   ├── runner.ts          # terminal that builds and runs programs and tests
 │   ├── diagnostics.ts     # `xlc --check --diag-format json` integration
 │   ├── server.ts          # the client of xl-lsp: starting it, and asking it before the providers here
@@ -243,7 +254,7 @@ fn classify(c: Color) -> i32 {
 
 ## Releases
 
-Releases are made by [release-please](https://github.com/googleapis/release-please) from [Conventional Commits](https://www.conventionalcommits.org/) on `main` (`feat: ...`, `fix: ...`). It keeps a release pull request open; merging it writes `CHANGELOG.md`, tags the merge commit and creates the GitHub release. The extension is published to the marketplaces by hand from the tagged commit.
+Releases are made by [release-please](https://github.com/googleapis/release-please) from [Conventional Commits](https://www.conventionalcommits.org/) on `main` (`feat: ...`, `fix: ...`). It keeps a release pull request open; merging it writes `CHANGELOG.md`, tags the merge commit and creates the GitHub release. `publish.yml` then attaches the `.vsix` to the release and publishes it ([CONTRIBUTING.md](CONTRIBUTING.md#publishing)).
 
 ## Contributing
 

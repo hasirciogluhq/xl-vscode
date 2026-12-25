@@ -3,7 +3,8 @@ name: release-please
 # release-please (https://github.com/googleapis/release-please) keeps one release pull request open
 # on main. It reads the Conventional Commits pushed since the last release, picks the next version
 # and updates .release-please-manifest.json and CHANGELOG.md. Merging that pull request tags the
-# merge commit and creates the GitHub release.
+# merge commit, creates the GitHub release and starts publish.yml for it (a release made with the token of a workflow starts no
+# other workflow by itself).
 #
 # The repository setting "Allow GitHub Actions to create and approve pull requests" (Settings,
 # Actions, General) must be on, or release-please cannot open its pull request.
@@ -17,6 +18,7 @@ permissions:
   contents: write
   pull-requests: write
   issues: write
+  actions: write
 
 concurrency:
   group: release-please
@@ -27,6 +29,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: googleapis/release-please-action@v5.0.4
+        id: release
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+      - if: steps.release.outputs.release_created == 'true'
+        run: gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref main -f tag="$TAG"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag_name }}
