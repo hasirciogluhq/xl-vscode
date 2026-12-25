@@ -45,5 +45,10 @@ try {
     launchArgs: [workspace, "--disable-workspace-trust", ...profile],
   });
 } finally {
-  fs.rmSync(temp, { recursive: true, force: true });
+  // VS Code's helper processes may still write into the profile after it has exited; a leftover temporary folder is no failure.
+  try {
+    fs.rmSync(temp, { recursive: true, force: true });
+  } catch (error) {
+    console.warn(`could not remove ${temp}: ${String(error)}`);
+  }
 }
