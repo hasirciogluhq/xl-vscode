@@ -149,7 +149,8 @@ The server reports a problem of an imported file in that file; the extension sho
 | **xlang: Format Document** | `xl fmt` through the server, else the built-in brace based formatter |
 
 *Run* above `@entry`, *Run Tests* above the entry of a `*.test.xl` file and *Run Test* above each `@test` function run it in a
-terminal (`editor.codeLens`). An inline test is built with `xlc --test` and needs a stdlib with the test runner.
+terminal (`editor.codeLens`). An inline test is built with `xlc --test`; that needs xl-std
+1.7.0, and up to 1.8.0 the tests whose name contains its name run with it.
 
 The status bar shows the `xlc` version in use; click it for the module roots.
 

@@ -30,9 +30,9 @@ jobs:
   integration:
     runs-on: ubuntu-24.04
     env:
-      XL_TAG: v1.0.0-rc.10
-      XLC_TAG: v1.0.0-rc.17
-      STD_TAG: v1.6.6
+      XL_TAG: v1.0.0-rc.11
+      XLC_TAG: v1.0.0-rc.19
+      STD_TAG: v1.7.0
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
