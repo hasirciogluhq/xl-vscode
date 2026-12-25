@@ -436,12 +436,12 @@
   "Inline test": {
     "prefix": "test",
     "body": ["@test fn ${1:works}() {", "\tassert!(${2:1 + 1 == 2})", "}"],
-    "description": "Inline test, run by xl test"
+    "description": "Inline test, run by xl test (assert! comes from std/testing)"
   },
   "Proof": {
     "prefix": "proof",
     "body": ["@proof fn ${1:holds}() {", "\tlocal ${2:a} = __builtin_any<${3:u32}>()", "\tassert!(${4:a == a})", "}"],
-    "description": "Proof for every input (xlc --verify)"
+    "description": "Proof for every input, by xlc --verify (assert! comes from std/testing)"
   },
   "Function with a contract": {
     "prefix": "fncontract",

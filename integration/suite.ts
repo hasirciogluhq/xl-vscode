@@ -1,7 +1,8 @@
 // Runs inside VS Code: the extension starts xl-lsp, which reports a compiler error, clears it after a save, formats and leaves the
-// diagnostics to the extension while a setting it does not know is set.
+// diagnostics to the extension while a setting it does not know is set. The lens of an inline test runs it.
 
 import * as assert from "node:assert/strict";
+import * as fs from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 
@@ -65,4 +66,14 @@ export async function run(): Promise<void> {
   await until("the server stops", () => serverStatus().startsWith("off"), serverStatus);
   const hovers = await vscode.commands.executeCommand<vscode.Hover[]>("vscode.executeHoverProvider", document.uri, new vscode.Position(1, 5));
   assert.equal(hovers.length, 1, "the extension's own hover answers");
+
+  const file = path.join(folder, "inline.xl");
+  fs.writeFileSync(file, 'from "std/io" import fsWrite\n\n@test fn writes() { fsWrite("ran.txt", "yes") }\n');
+  const inline = await vscode.workspace.openTextDocument(file);
+  await vscode.window.showTextDocument(inline);
+  const [lens] = await vscode.commands.executeCommand<vscode.CodeLens[]>("vscode.executeCodeLensProvider", inline.uri);
+  assert.ok(lens?.command);
+  await vscode.commands.executeCommand(lens.command.command, ...(lens.command.arguments ?? []));
+  const ran = path.join(folder, "ran.txt");
+  await until("the inline test runs", () => fs.existsSync(ran) && fs.readFileSync(ran, "utf8") === "yes", () => fs.readdirSync(folder));
 }

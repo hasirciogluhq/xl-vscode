@@ -251,7 +251,7 @@ function buildAndRunJob(compiler: string, file: string, title: string, id: numbe
     title,
     commands: [
       { command: compiler, args: [file, ...(inlineTest ? ["--test"] : []), ...args, "-o", exe, "--color", "always"], cwd },
-      { command: exe, args: inlineTest ? [inlineTest] : [], cwd },
+      { command: exe, args: inlineTest ? ["--exact", inlineTest] : [], cwd },
     ],
     cleanup: () => fs.rmSync(exe, { force: true }),
   };
