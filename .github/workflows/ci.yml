@@ -36,7 +36,7 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - id: toolchain
-        uses: hasirciogluhq/xlang/.github/actions/toolchain@development
+        uses: hasirciogluhq/xlang/.github/actions/toolchain@main
       - run: bun run package
       - run: xvfb-run -a bun run test:integration
         env:
