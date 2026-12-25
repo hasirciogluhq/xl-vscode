@@ -12,9 +12,9 @@ builds with.
 
 ## Install
 
-Until the extension is in the VS Code Marketplace and Open VSX, take the `.vsix` of the newest
-[release](https://github.com/hasirciogluhq/xl-vscode/releases) and run *Extensions: Install from VSIX...*, or
-`code --install-extension xlang-<version>.vsix`. The compiler and the stdlib come from the `xl` tool
+Install [Xlang Language Support](https://marketplace.visualstudio.com/items?itemName=hasircioglu.xl-vscode) from the VS Code Marketplace,
+or run `code --install-extension hasircioglu.xl-vscode`. For another editor, take the `.vsix` of the newest
+[release](https://github.com/hasirciogluhq/xl-vscode/releases) and run *Extensions: Install from VSIX...*. The compiler and the stdlib come from the `xl` tool
 ([installation](https://hasirciogluhq.github.io/xlang-docs/compiler/install/)).
 
 ## The language server
@@ -191,7 +191,7 @@ bun run compile      # -> out/extension.js
 bun run typecheck    # tsc --noEmit
 bun test             # tests of the modules without the VS Code API
 bun run watch        # rebuild on change
-bun run package      # -> xlang-<version>.vsix
+bun run package      # -> xl-vscode-<version>.vsix
 bun run test:integration  # that .vsix installed into a clean VS Code, with xl-lsp; needs xl and a toolchain
 ```
 

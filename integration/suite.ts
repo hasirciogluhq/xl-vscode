@@ -22,7 +22,7 @@ export async function run(): Promise<void> {
   const folder = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? "";
   const document = await vscode.workspace.openTextDocument(path.join(folder, "main.xl"));
   await vscode.window.showTextDocument(document);
-  const extension = vscode.extensions.getExtension<{ serverStatus: () => string }>("hasircioglu.xlang");
+  const extension = vscode.extensions.getExtension<{ serverStatus: () => string }>("hasircioglu.xl-vscode");
   assert.ok(extension);
   const { serverStatus } = await extension.activate();
   const problems = () => vscode.languages.getDiagnostics(document.uri);

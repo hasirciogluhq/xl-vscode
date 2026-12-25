@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "xlang",
+      "name": "xl-vscode",
       "devDependencies": {
         "@types/vscode": "^1.85.0",
         "@vscode/test-electron": "^2.4.1",
