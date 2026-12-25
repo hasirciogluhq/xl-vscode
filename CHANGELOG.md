@@ -2,6 +2,13 @@
 
 All notable changes to this extension are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org).
 
+## [2.0.3](https://github.com/hasirciogluhq/xl-vscode/compare/v2.0.2...v2.0.3) (2026-12-25)
+
+
+### Fixed
+
+* name the extension hasircioglu.xl-vscode ([f4cc029](https://github.com/hasirciogluhq/xl-vscode/commit/f4cc029adf039024737e44f3fad60a87cd1b5b40))
+
 ## [2.0.2](https://github.com/hasirciogluhq/xl-vscode/compare/v2.0.1...v2.0.2) (2026-12-25)
 
 
