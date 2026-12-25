@@ -3,10 +3,9 @@ name: publish
 # Packages a release, attaches the .vsix to the GitHub release and publishes it. release-please.yml starts it for each release;
 # by hand it publishes a tag again: a version a marketplace already has is skipped.
 #
-# A marketplace is published to once its repository variable is `true`, because its account is set up by hand first
-# (CONTRIBUTING.md, "Publishing"):
-#   PUBLISH_MARKETPLACE   the VS Code Marketplace, by trusted publishing (no secret)
-#   PUBLISH_OPEN_VSX      Open VSX, with the secret OVSX_PAT, or by trusted publishing without it
+# The VS Code Marketplace takes it by trusted publishing (no secret). Open VSX gets it once the repository variable PUBLISH_OPEN_VSX is
+# `true`, because its account is set up by hand first: with the secret OVSX_PAT, or by trusted publishing without it (CONTRIBUTING.md,
+# "Publishing").
 
 on:
   workflow_dispatch:
@@ -53,7 +52,6 @@ jobs:
 
   marketplace:
     needs: package
-    if: vars.PUBLISH_MARKETPLACE == 'true'
     runs-on: ubuntu-24.04
     permissions:
       id-token: write

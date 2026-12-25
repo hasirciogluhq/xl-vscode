@@ -25,7 +25,7 @@ const host = path.join(temp, "host");
 fs.mkdirSync(host);
 fs.writeFileSync(
   path.join(host, "package.json"),
-  JSON.stringify({ name: "test-host", publisher: "xlang", version: "0.0.0", engines: { vscode: "*" } }),
+  JSON.stringify({ name: "test-host", publisher: "hasircioglu", version: "0.0.0", engines: { vscode: "*" } }),
 );
 
 try {
