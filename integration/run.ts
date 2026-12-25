@@ -1,14 +1,15 @@
 // Installs the packaged .vsix (`bun run package`) into a clean VS Code, as a user does, and runs suite.ts in it. Needs `xl` on PATH
-// and a toolchain (`xl lc install`, or $XLC and $XLANG_STD); xl-lsp is downloaded by the extension, which is part of the test.
+// and a toolchain (`xl lc install`, or $XLC and $XLANG_STD); xl-lsp is downloaded by the extension, which is part of the test. It runs in Node:
+// under Bun the download of VS Code now and then ends early (EPIPE).
 
+import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { inspect } from "node:util";
 import { runTests, runVSCodeCommand } from "@vscode/test-electron";
 import { name, version } from "../package.json";
 
-const root = path.resolve(import.meta.dir, "..");
+const root = process.cwd();
 const vsix = path.join(root, `${name}-${version}.vsix`);
 if (!fs.existsSync(vsix)) {
   throw new Error(`${vsix} is missing; run \`bun run package\` first`);
@@ -27,30 +28,14 @@ fs.writeFileSync(
   JSON.stringify({ name: "test-host", publisher: "xlang", version: "0.0.0", engines: { vscode: "*" } }),
 );
 
-// VS Code's exit code is the result. Bun now and then ends with an error without a message right after VS Code has exited (seen in CI
-// only, cause unknown): it is shown here in full, and changes the result only when there is none yet.
-let result: number | undefined;
-process.on("uncaughtException", (error) => {
-  console.error(`error in the test runner: ${inspect(error)}`);
-  process.exit(result ?? 1);
-});
-
 try {
-  const built = await Bun.build({
-    entrypoints: [path.join(root, "integration", "suite.ts")],
-    outdir: temp,
-    target: "node",
-    format: "cjs",
-    external: ["vscode"],
-  });
-  if (!built.success) {
-    throw new Error(built.logs.join("\n"));
-  }
+  const suite = path.join(temp, "suite.js");
+  execFileSync("bun", ["build", "integration/suite.ts", "--target=node", "--format=cjs", "--external=vscode", `--outfile=${suite}`]);
   const installed = await runVSCodeCommand(["--install-extension", vsix, ...profile]);
   console.log(installed.stdout.trim());
-  result = await runTests({
+  process.exitCode = await runTests({
     extensionDevelopmentPath: host,
-    extensionTestsPath: path.join(temp, "suite.js"),
+    extensionTestsPath: suite,
     launchArgs: [workspace, "--disable-workspace-trust", ...profile],
   });
 } finally {
@@ -61,4 +46,3 @@ try {
     console.warn(`could not remove ${temp}: ${String(error)}`);
   }
 }
-process.exit(result);
