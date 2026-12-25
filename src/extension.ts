@@ -10,6 +10,7 @@ import { registerDefinitions, registerHover } from "./hover";
 import { getLanguageIndex, resetLanguageIndex } from "./languageIndex";
 import { SOURCE_EXT, TEST_SUFFIX, resolveCliPath } from "./paths";
 import { LOCAL_NAME, MANIFEST_NAME } from "./project";
+import { type Runnable, runnables } from "./runnables";
 import { type Job, runJobs } from "./runner";
 import { SERVER_SETTINGS, recheckWithServer, registerFormatter, restartServer, serverStatus, stopServer } from "./server";
 
@@ -124,6 +125,7 @@ export function activate(context: vscode.ExtensionContext): { serverStatus: () =
 
   context.subscriptions.push(
     formatter,
+    vscode.languages.registerCodeLensProvider("xlang", { provideCodeLenses: runLenses }),
     vscode.languages.registerCodeActionsProvider("xlang", new PackageActions(), {
       providedCodeActionKinds: [vscode.CodeActionKind.QuickFix],
     })
@@ -140,6 +142,7 @@ export function activate(context: vscode.ExtensionContext): { serverStatus: () =
     "xlang.checkFile": checkCurrentFile,
     "xlang.testFile": testCurrentFile,
     "xlang.testSuite": testSuite,
+    "xlang.testFunction": testFunction,
     "xlang.explain": explainCode,
     "xlang.showLayout": () => showCompilerOutput(["--dump-layout"], "layout"),
     "xlang.showMIR": () => showCompilerOutput(["--dump-mir"], "mir"),
@@ -239,16 +242,16 @@ async function activeXlangFile(): Promise<string | undefined> {
   return editor.document.uri.fsPath;
 }
 
-/** Builds `file` into a temporary executable and runs it in the job terminal. */
-function buildAndRunJob(compiler: string, file: string, title: string, id: number): Job {
+/** Builds `file` into a temporary executable and runs it in the job terminal; `inlineTest` runs that `@test` function instead. */
+function buildAndRunJob(compiler: string, file: string, title: string, id: number, inlineTest?: string): Job {
   const { args } = buildArgs(file, compiler);
   const exe = path.join(os.tmpdir(), `xlang-${process.pid}-${id}-${path.basename(file, SOURCE_EXT)}${EXE}`);
   const cwd = path.dirname(file);
   return {
     title,
     commands: [
-      { command: compiler, args: [file, ...args, "-o", exe, "--color", "always"], cwd },
-      { command: exe, args: [], cwd },
+      { command: compiler, args: [file, ...(inlineTest ? ["--test"] : []), ...args, "-o", exe, "--color", "always"], cwd },
+      { command: exe, args: inlineTest ? [inlineTest] : [], cwd },
     ],
     cleanup: () => fs.rmSync(exe, { force: true }),
   };
@@ -327,7 +330,7 @@ async function showCompilerOutput(extra: string[], what: string, language = "pla
 
 async function explainCode(): Promise<void> {
   const code = await vscode.window.showInputBox({
-    prompt: "Diagnostic code (for example E0709 or W0701)",
+    prompt: "Diagnostic code (for example E0709 or W0601)",
     validateInput: (value) => (/^[EW]\d{4}$/.test(value.trim()) ? undefined : "Expected E#### or W####"),
   });
   if (!code) {
@@ -373,6 +376,27 @@ async function testCurrentFile(): Promise<void> {
     return;
   }
   await (isTestFile(file) ? runTests([file]) : testSuite());
+}
+
+/** *Run Test* above a `@test` function. */
+async function testFunction(name?: string): Promise<void> {
+  const file = await activeXlangFile();
+  if (file && name) {
+    runJobs("xl test", [buildAndRunJob(await resolveCompilerPath(file), file, `${path.basename(file)}: ${name}`, 0, name)]);
+  }
+}
+
+/** *Run* above `@entry`, *Run Test* above each `@test` function and above the entry of a test file. */
+function runLenses(document: vscode.TextDocument): vscode.CodeLens[] {
+  const command = ({ kind, name }: Runnable): vscode.Command => {
+    if (kind === "test") {
+      return { title: "$(beaker) Run Test", command: "xlang.testFunction", arguments: [name] };
+    }
+    return isTestFile(document.uri.fsPath)
+      ? { title: "$(beaker) Run Tests", command: "xlang.testFile" }
+      : { title: "$(play) Run", command: "xlang.runFile" };
+  };
+  return runnables(document.getText()).map((r) => new vscode.CodeLens(new vscode.Range(r.line, 0, r.line, 0), command(r)));
 }
 
 async function testSuite(): Promise<void> {
