@@ -119,7 +119,7 @@ const MODS = String.raw`(?:(export)(?:\((\w+)\))?\s+)?(?:(declare)\s+)?(?:regist
 const GEN = String.raw`(?:<([^<>]*)>)?`;
 
 // groups: 1 export, 2 abi, 3 declare, 4 name, 5 generics
-const FN_RE = new RegExp(String.raw`^\s*${ATTRS}${MODS}(?:(?:virtual|override)\s+)*fn\s+(\w+)${GEN}\s*\(`);
+const FN_RE = new RegExp(String.raw`^\s*${ATTRS}${MODS}(?:(?:virtual|override|unsafe|ghost)\s+)*fn\s+(\w+)${GEN}\s*\(`);
 // groups: 4 name, 5 target
 const FN_ALIAS_RE = new RegExp(String.raw`^\s*${ATTRS}${MODS}fn\s+(\w+)\s*=\s*([\w./]+)`);
 // groups: 4 kind, 5 name, 6 generics, 7 base
@@ -132,7 +132,7 @@ const IMPL_RE = /^\s*impl(?:<[^<>]*>)?\s+[^{]+?\s+for\s+(\w+)/;
 // groups: 4 name, 5 generics, 6 target
 const TYPE_RE = new RegExp(String.raw`^\s*${MODS}type\s+(\w+)${GEN}\s*=\s*(.+?)\s*$`);
 // groups: 4 name, 5 "(params)", 6 params, 7 value
-const DEFINE_RE = new RegExp(String.raw`^\s*${MODS}define\s+(\w+)\s*(\(([^)]*)\))?\s*(?:=\s*(.+?))?\s*\{?\s*$`);
+const DEFINE_RE = new RegExp(String.raw`^\s*${MODS}(?:define|macro)\s+(\w+)\s*(\(([^)]*)\))?\s*(?:=\s*(.+?))?\s*\{?\s*$`);
 // groups: 4 name, 5 type
 const GLOBAL_RE = new RegExp(String.raw`^\s*${ATTRS}${MODS}global\s+(\w+)\s*(?::\s*([^=]+?))?\s*(?:=.*)?$`);
 // groups: 4 name, 5 type, 6 value
@@ -191,7 +191,7 @@ export function blankBlockComments(source: string): string {
 }
 
 /** Removes string and byte literals and a trailing `//` comment so braces and parens can be counted. */
-function stripLine(line: string): string {
+export function stripLine(line: string): string {
   let out = "";
   for (let i = 0; i < line.length; i += 1) {
     const ch = line[i];
