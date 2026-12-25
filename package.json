@@ -225,7 +225,7 @@
     "compile": "bun run scripts/build.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "test:integration": "bun run integration/run.ts",
+    "test:integration": "bun build integration/run.ts --target=node --packages=external --outfile=out/integration.mjs && node out/integration.mjs",
     "watch": "bun --watch run scripts/build.ts",
     "package": "bun run scripts/package.ts"
   },

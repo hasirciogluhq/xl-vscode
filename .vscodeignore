@@ -13,4 +13,5 @@ tsconfig.json
 **/*.ts
 node_modules/**
 integration/**
+out/integration.mjs
 .github/**
