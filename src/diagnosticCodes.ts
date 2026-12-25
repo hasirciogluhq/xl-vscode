@@ -1,5 +1,5 @@
-// Titles of the compiler's diagnostic codes (`xlc --explain CODE` prints the long form). The table
-// follows `xlc/src/util/diagnostics.cpp`; a code the table lacks still gets the compiler's text.
+// Titles of the compiler's diagnostic codes (`xlc --explain CODE` prints the long form). The block of
+// the compiler is generated from its registry; a code the table lacks still gets the compiler's text.
 
 export interface CodeInfo {
   severity: "error" | "warning";
@@ -9,12 +9,27 @@ export interface CodeInfo {
 const e = (title: string): CodeInfo => ({ severity: "error", title });
 const w = (title: string): CodeInfo => ({ severity: "warning", title });
 
-export const DIAGNOSTIC_CODES: Record<string, CodeInfo> = {
+/** Codes the xl tool reports. */
+const TOOL_CODES: Record<string, CodeInfo> = {
+  E0740: e("invalid xlang.toml or xlang.lock"),
+  E0741: e("package not installed"),
+  E0742: e("invalid version tag"),
+  E0743: e("conflicting package versions"),
+  E0744: e("package download failed"),
+  E0790: e("no usable compiler or stdlib (run `xl lc install`)"),
+  E0791: e("release download failed"),
+  E0792: e("release asset does not match checksums.txt"),
+  E0793: e("release asset cannot be unpacked or installed"),
+};
+
+/** Codes the compiler reports. */
+const COMPILER_CODES: Record<string, CodeInfo> = {
+  // <xlc> written by scripts/diagnostic-codes.ts
   E0001: e("lexical error"),
   E0002: e("syntax error"),
   E0003: e("preprocessor error"),
   E0004: e("macro expansion error"),
-  E0302: e("type not expressible in C used in `export(c)`"),
+  E0302: e("type not expressible in C used in `export(c)` or `declare`"),
   E0401: e("different entities bound to the same name"),
   E0403: e("ambiguous overloaded call or use"),
   E0404: e("no overload matches"),
@@ -60,13 +75,6 @@ export const DIAGNOSTIC_CODES: Record<string, CodeInfo> = {
   E0737: e("spread outside a pack call"),
   E0738: e("parameter pack indexed"),
   E0739: e("executable without an entry point"),
-  E0740: e("invalid xlang.toml or xlang.lock"),
-  E0741: e("package not installed"),
-  E0742: e("invalid version tag"),
-  E0743: e("conflicting package versions"),
-  E0744: e("package download failed"),
-  E0745: e("import of an undeclared package"),
-  E0746: e("native file missing"),
   E0747: e("payload enum mixed with constant values"),
   E0749: e("invalid case of a payload enum switch"),
   E0750: e("switch does not cover every variant"),
@@ -74,15 +82,19 @@ export const DIAGNOSTIC_CODES: Record<string, CodeInfo> = {
   E0752: e("invalid `@entry` function"),
   E0753: e("more than one `@entry` function"),
   E0754: e("`@entry` in a static library or object file"),
-  E0755: e("`@entry` arguments on a shared library or Windows program"),
+  E0755: e("`@entry` arguments the target cannot pass"),
   E0756: e("cannot infer the type arguments of a generic payload enum"),
   E0757: e("`case` names a variant of another enum"),
   E0758: e("payload enum needs drop in a place that cannot own it"),
   E0759: e("array of a payload enum that needs drop"),
   E0760: e("stack object returned as an interface"),
-  E0761: e("`?` in a place that cannot run it first"),
+  E0761: e("`?` in a place that cannot return"),
   E0762: e("`?` on a value that is not a success-or-failure enum"),
   E0763: e("`?` cannot return its failure from this function"),
+  E0764: e("missing return"),
+  E0765: e("invalid use of `never`"),
+  E0766: e("drop through a base pointer would skip a derived drop"),
+  E0767: e("address of a stack object outlives its function"),
   E0770: e("closure parameter type unknown"),
   E0771: e("closure parameter count does not match"),
   E0773: e("closure with captures where a function pointer is expected"),
@@ -90,11 +102,26 @@ export const DIAGNOSTIC_CODES: Record<string, CodeInfo> = {
   E0775: e("type cannot be iterated"),
   E0776: e("`iter` does not return an iterator"),
   E0777: e("`next` cannot end a loop"),
-  // Reported by the xl tool, not by xlc.
-  E0790: e("no usable compiler or stdlib (run `xl lc install`)"),
-  E0791: e("release download failed"),
-  E0792: e("release asset does not match checksums.txt"),
-  E0793: e("release asset cannot be unpacked or installed"),
+  E0778: e("C-convention function that passes a struct used as a value"),
+  E0779: e("comparison operator takes an operand by value"),
+  E0780: e("use of a moved value"),
+  E0781: e("a by-value `self` is called through a pointer"),
+  E0782: e("not compile-time-able"),
+  E0783: e("compile-time evaluation failed"),
+  E0784: e("invalid attribute function, macro function or use"),
+  E0785: e("dereference of a nil pointer"),
+  E0786: e("use after `delete`"),
+  E0787: e("`delete` of an object that is already deleted"),
+  E0788: e("`delete` of memory that did not come from `new`"),
+  E0789: e("a `ghost fn` called outside a contract"),
+  E0790: e("invalid `@test` function"),
+  E0791: e("`--test` without a test runner"),
+  E0794: e("invalid `@inline` or `@noinline`"),
+  E0795: e("misuse of a proof form"),
+  E0796: e("a proof fails"),
+  E0797: e("a proof is not complete"),
+  E0798: e("a proof is not decided"),
+  E0800: e("invalid machine attribute"),
   W0201: w("layout of a declared type is unknown, C layout assumed"),
   W0202: w("declared layout contradicts the recorded layout"),
   W0203: w("layout record uses a different layout scheme"),
@@ -102,10 +129,22 @@ export const DIAGNOSTIC_CODES: Record<string, CodeInfo> = {
   W0401: w("same entity imported/exported through two paths"),
   W0402: w("local name shadows a registered global"),
   W0601: w("implicit signed integer to float conversion"),
-  W0701: w("missing return"),
   W0770: w("`next` takes `self` by value"),
   W0771: w("`for` uses `iter`, not `next`"),
+  W0772: w("local used before it is assigned"),
+  W0773: w("use of a pointer that may already be deleted"),
+  W0774: w("`delete` of an object that may already be deleted"),
+  W0775: w("object from `new` is never deleted"),
+  W0776: w("a condition is left to an SMT solver"),
+  W0777: w("unknown attribute"),
+  // </xlc>
 };
 
-/** Codes that mean a package is missing: the editor offers `xl pkg install` for them. */
-export const PACKAGE_CODES = new Set(["E0741", "E0745"]);
+/** Both; xl and xlc use some codes for different things, and such a code gets both titles. */
+export const DIAGNOSTIC_CODES: Record<string, CodeInfo> = { ...TOOL_CODES, ...COMPILER_CODES };
+for (const [code, tool] of Object.entries(TOOL_CODES)) {
+  const compiler = COMPILER_CODES[code];
+  if (compiler) {
+    DIAGNOSTIC_CODES[code] = { severity: compiler.severity, title: `${compiler.title} (xlc), or ${tool.title} (xl)` };
+  }
+}

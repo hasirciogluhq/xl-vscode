@@ -4,6 +4,7 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { inspect } from "node:util";
 import { runTests, runVSCodeCommand } from "@vscode/test-electron";
 import { name, version } from "../package.json";
 
@@ -26,6 +27,14 @@ fs.writeFileSync(
   JSON.stringify({ name: "test-host", publisher: "xlang", version: "0.0.0", engines: { vscode: "*" } }),
 );
 
+// VS Code's exit code is the result. Bun now and then ends with an error without a message right after VS Code has exited (seen in CI
+// only, cause unknown): it is shown here in full, and changes the result only when there is none yet.
+let result: number | undefined;
+process.on("uncaughtException", (error) => {
+  console.error(`error in the test runner: ${inspect(error)}`);
+  process.exit(result ?? 1);
+});
+
 try {
   const built = await Bun.build({
     entrypoints: [path.join(root, "integration", "suite.ts")],
@@ -39,7 +48,7 @@ try {
   }
   const installed = await runVSCodeCommand(["--install-extension", vsix, ...profile]);
   console.log(installed.stdout.trim());
-  process.exitCode = await runTests({
+  result = await runTests({
     extensionDevelopmentPath: host,
     extensionTestsPath: path.join(temp, "suite.js"),
     launchArgs: [workspace, "--disable-workspace-trust", ...profile],
@@ -52,3 +61,4 @@ try {
     console.warn(`could not remove ${temp}: ${String(error)}`);
   }
 }
+process.exit(result);

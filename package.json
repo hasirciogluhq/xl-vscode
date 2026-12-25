@@ -34,6 +34,7 @@
     "onLanguage:xlang",
     "workspaceContains:**/xlang.toml"
   ],
+  "icon": "icons/xlang.png",
   "main": "./out/extension.js",
   "contributes": {
     "languages": [

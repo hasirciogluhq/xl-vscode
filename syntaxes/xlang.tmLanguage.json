@@ -102,7 +102,7 @@
       "patterns": [
         {
           "name": "meta.attribute.xlang",
-          "match": "(@)(entry|init|fini|file|repr|packed|layout|align|mangle|allow|library|[A-Za-z_][A-Za-z0-9_]*)\\b",
+          "match": "(@)([A-Za-z_][A-Za-z0-9_]*)\\b",
           "captures": {
             "1": { "name": "punctuation.definition.attribute.xlang" },
             "2": { "name": "entity.other.attribute-name.xlang" }
@@ -206,6 +206,14 @@
           }
         },
         {
+          "name": "meta.macro.xlang",
+          "match": "\\b(macro)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.macro.xlang" },
+            "2": { "name": "entity.name.function.macro.xlang" }
+          }
+        },
+        {
           "name": "meta.global.xlang",
           "match": "\\b(global)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
@@ -302,7 +310,7 @@
         },
         {
           "name": "support.function.asm-operand.xlang",
-          "match": "\\b(in|out|inout|clobber|options)\\b(?=\\s*\\()"
+          "match": "\\b(in|out|inout|clobber|options)\\b(?=\\()"
         },
         {
           "name": "support.type.enum.builtin.xlang",
@@ -357,6 +365,11 @@
           "match": "\\bunsafe\\b"
         },
         {
+          "comment": "Words only in these places: `requires cond` after a signature or a loop header, `ghost fn`, `forall i in`.",
+          "name": "keyword.other.contract.xlang",
+          "match": "(?<![.\\w])(?:(?:requires|ensures|invariant|decreases)(?=\\s+[\\w(!*&-])|ghost(?=\\s+fn\\b)|(?:forall|exists)(?=\\s+\\w+\\s+in\\b))"
+        },
+        {
           "name": "storage.modifier.xlang",
           "match": "\\b(export|declare|virtual|override|except|mut)\\b"
         },
@@ -378,7 +391,7 @@
       "patterns": [
         {
           "name": "storage.type.primitive.xlang",
-          "match": "\\b(i8|i16|i32|i64|isize|u8|u16|u32|u64|usize|f32|f64|bool|void|str)\\b"
+          "match": "\\b(i8|i16|i32|i64|isize|u8|u16|u32|u64|usize|f32|f64|bool|void|never|str)\\b"
         },
         {
           "name": "entity.name.type.xlang",

@@ -1,0 +1,90 @@
+name: publish
+
+# Packages a release, attaches the .vsix to the GitHub release and publishes it. release-please.yml starts it for each release;
+# by hand it publishes a tag again: a version a marketplace already has is skipped.
+#
+# A marketplace is published to once its repository variable is `true`, because its account is set up by hand first
+# (CONTRIBUTING.md, "Publishing"):
+#   PUBLISH_MARKETPLACE   the VS Code Marketplace, by trusted publishing (no secret)
+#   PUBLISH_OPEN_VSX      Open VSX, with the secret OVSX_PAT, or by trusted publishing without it
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, for example v1.1.0
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: publish-${{ inputs.tag }}
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - name: The tag is the version of package.json
+        run: test "$TAG" = "v$(jq -r .version package.json)"
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: "*.vsix"
+          if-no-files-found: error
+      - name: Attach it to the release
+        run: gh release upload "$TAG" ./*.vsix --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  marketplace:
+    needs: package
+    if: vars.PUBLISH_MARKETPLACE == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+      - run: npx --yes @vscode/vsce@4.1.1 publish --oidc --skip-duplicate --packagePath ./*.vsix
+
+  open-vsx:
+    needs: package
+    if: vars.PUBLISH_OPEN_VSX == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+      - name: Publish
+        run: |
+          if [ -n "$OVSX_PAT" ]; then
+            npx --yes ovsx@1.5.0 publish --skip-duplicate --packagePath ./*.vsix
+          else
+            npx --yes ovsx@1.5.0 publish --trusted-publishing --skip-duplicate --packagePath ./*.vsix
+          fi
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}

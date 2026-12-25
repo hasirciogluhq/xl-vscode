@@ -46,6 +46,9 @@ export async function run(): Promise<void> {
   await format();
   assert.equal(document.getText(), "@entry fn main() -> i32 {\n    return y\n}\n"); // `main( )`: the built-in formatter keeps the space
 
+  const lenses = await vscode.commands.executeCommand<vscode.CodeLens[]>("vscode.executeCodeLensProvider", document.uri);
+  assert.deepEqual(lenses.map((lens) => lens.command?.command), ["xlang.runFile"]);
+
   const settings = vscode.workspace.getConfiguration("xlang");
   await settings.update("defines", ["x=1"], vscode.ConfigurationTarget.Global);
   await until("the extension reports", () => serverStatus().includes("diagnostics by the extension") && problems().length === 1, problems);
