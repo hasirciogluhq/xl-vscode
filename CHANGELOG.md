@@ -2,6 +2,13 @@
 
 All notable changes to this extension are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org).
 
+## [2.0.4](https://github.com/hasirciogluhq/xl-vscode/compare/v2.0.3...v2.0.4) (2026-12-25)
+
+
+### Fixed
+
+* a display name the Marketplace accepts ([bae38a7](https://github.com/hasirciogluhq/xl-vscode/commit/bae38a72fb2ea66c3b4a76a9fb85ce3101f0811b))
+
 ## [2.0.3](https://github.com/hasirciogluhq/xl-vscode/compare/v2.0.2...v2.0.3) (2026-12-25)
 
 
