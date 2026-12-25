@@ -2,6 +2,20 @@
 
 All notable changes to this extension are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org).
 
+## [2.0.0](https://github.com/hasirciogluhq/xl-vscode/compare/v1.0.0...v2.0.0) (2026-12-25)
+
+
+### Added
+
+* diagnostics and formatting from the xl-lsp language server ([c60b577](https://github.com/hasirciogluhq/xl-vscode/commit/c60b5772a1bbdd225861c7be960c867d8206c902))
+* run the entry and each inline test from the editor ([42ca7e2](https://github.com/hasirciogluhq/xl-vscode/commit/42ca7e2dd6f8597409fc8a21ae7005f5383d4a7e))
+* the language of xlc 1.0.0-rc.19 ([463233a](https://github.com/hasirciogluhq/xl-vscode/commit/463233a251a300b1d7e98df800959b055b41e173))
+
+
+### Tests
+
+* the integration test installs the packaged .vsix into a clean VS Code ([#4](https://github.com/hasirciogluhq/xl-vscode/issues/4)) ([395ba0d](https://github.com/hasirciogluhq/xl-vscode/commit/395ba0d2cd1336e64db254bdaa88a5c3b5e5f557))
+
 ## [Since 1.0.0]
 
 Made before release-please wrote this file; they ship in the first release after 1.0.0.
