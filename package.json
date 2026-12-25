@@ -2,7 +2,7 @@
   "name": "xlang",
   "displayName": "xlang",
   "description": "Syntax highlighting, IntelliSense with package-aware module resolution, snippets, xlc diagnostics, formatting and run/build/test/package commands for the xlang programming language",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "publisher": "xlang",
   "license": "Apache-2.0",
   "repository": {
@@ -122,7 +122,9 @@
         },
         "xlang.defines": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "default": [],
           "description": "Extra NAME or NAME=VALUE definitions passed to xlc as -D for diagnostics, run, build and test."
         },
@@ -133,19 +135,31 @@
         },
         "xlang.safety": {
           "type": "string",
-          "enum": ["", "checked", "unchecked"],
+          "enum": [
+            "",
+            "checked",
+            "unchecked"
+          ],
           "default": "",
           "description": "Value of --safety passed to xlc (empty = the compiler default, checked)."
         },
         "xlang.optLevel": {
           "type": "string",
-          "enum": ["", "0", "1", "2", "3"],
+          "enum": [
+            "",
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
           "default": "",
           "description": "Optimization level passed to xlc as -O (empty = the compiler default)."
         },
         "xlang.extraArgs": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "default": [],
           "description": "Further xlc arguments appended to every compiler call, for example [\"--cpu\", \"native\", \"-Wno-W0601\"]."
         },
@@ -164,26 +178,88 @@
       }
     },
     "commands": [
-      { "command": "xlang.runFile", "title": "xlang: Run Current File", "icon": "$(play)" },
-      { "command": "xlang.buildFile", "title": "xlang: Build Current File" },
-      { "command": "xlang.checkFile", "title": "xlang: Check Current File" },
-      { "command": "xlang.testFile", "title": "xlang: Test Current File", "icon": "$(beaker)" },
-      { "command": "xlang.testSuite", "title": "xlang: Run Test Suite" },
-      { "command": "xlang.formatDocument", "title": "xlang: Format Document" },
-      { "command": "xlang.explain", "title": "xlang: Explain Diagnostic Code" },
-      { "command": "xlang.showLayout", "title": "xlang: Show Type Layouts" },
-      { "command": "xlang.showMIR", "title": "xlang: Show MIR" },
-      { "command": "xlang.showHIR", "title": "xlang: Show HIR" },
-      { "command": "xlang.showEnvironment", "title": "xlang: Show Compiler, Std and Module Roots" },
-      { "command": "xlang.restartServer", "title": "xlang: Restart Language Server" },
-      { "command": "xlang.packageAdd", "title": "xlang: Package Add (xl pkg add)" },
-      { "command": "xlang.packageInstall", "title": "xlang: Package Install (xl pkg install)" },
-      { "command": "xlang.packageUpdate", "title": "xlang: Package Update (xl pkg update)" },
-      { "command": "xlang.packageRemove", "title": "xlang: Package Remove (xl pkg remove)" },
-      { "command": "xlang.packageList", "title": "xlang: Package List (xl pkg list)" },
-      { "command": "xlang.packageClean", "title": "xlang: Package Clean (xl pkg clean)" },
-      { "command": "xlang.toolchainInstall", "title": "xlang: Toolchain Install (xl lc install)" },
-      { "command": "xlang.toolchainUpdate", "title": "xlang: Toolchain Update (xl lc update)" }
+      {
+        "command": "xlang.runFile",
+        "title": "xlang: Run Current File",
+        "icon": "$(play)"
+      },
+      {
+        "command": "xlang.buildFile",
+        "title": "xlang: Build Current File"
+      },
+      {
+        "command": "xlang.checkFile",
+        "title": "xlang: Check Current File"
+      },
+      {
+        "command": "xlang.testFile",
+        "title": "xlang: Test Current File",
+        "icon": "$(beaker)"
+      },
+      {
+        "command": "xlang.testSuite",
+        "title": "xlang: Run Test Suite"
+      },
+      {
+        "command": "xlang.formatDocument",
+        "title": "xlang: Format Document"
+      },
+      {
+        "command": "xlang.explain",
+        "title": "xlang: Explain Diagnostic Code"
+      },
+      {
+        "command": "xlang.showLayout",
+        "title": "xlang: Show Type Layouts"
+      },
+      {
+        "command": "xlang.showMIR",
+        "title": "xlang: Show MIR"
+      },
+      {
+        "command": "xlang.showHIR",
+        "title": "xlang: Show HIR"
+      },
+      {
+        "command": "xlang.showEnvironment",
+        "title": "xlang: Show Compiler, Std and Module Roots"
+      },
+      {
+        "command": "xlang.restartServer",
+        "title": "xlang: Restart Language Server"
+      },
+      {
+        "command": "xlang.packageAdd",
+        "title": "xlang: Package Add (xl pkg add)"
+      },
+      {
+        "command": "xlang.packageInstall",
+        "title": "xlang: Package Install (xl pkg install)"
+      },
+      {
+        "command": "xlang.packageUpdate",
+        "title": "xlang: Package Update (xl pkg update)"
+      },
+      {
+        "command": "xlang.packageRemove",
+        "title": "xlang: Package Remove (xl pkg remove)"
+      },
+      {
+        "command": "xlang.packageList",
+        "title": "xlang: Package List (xl pkg list)"
+      },
+      {
+        "command": "xlang.packageClean",
+        "title": "xlang: Package Clean (xl pkg clean)"
+      },
+      {
+        "command": "xlang.toolchainInstall",
+        "title": "xlang: Toolchain Install (xl lc install)"
+      },
+      {
+        "command": "xlang.toolchainUpdate",
+        "title": "xlang: Toolchain Update (xl lc update)"
+      }
     ],
     "menus": {
       "editor/title/run": [
@@ -211,13 +287,34 @@
         }
       ],
       "commandPalette": [
-        { "command": "xlang.runFile", "when": "editorLangId == xlang" },
-        { "command": "xlang.buildFile", "when": "editorLangId == xlang" },
-        { "command": "xlang.checkFile", "when": "editorLangId == xlang" },
-        { "command": "xlang.formatDocument", "when": "editorLangId == xlang" },
-        { "command": "xlang.showLayout", "when": "editorLangId == xlang" },
-        { "command": "xlang.showMIR", "when": "editorLangId == xlang" },
-        { "command": "xlang.showHIR", "when": "editorLangId == xlang" }
+        {
+          "command": "xlang.runFile",
+          "when": "editorLangId == xlang"
+        },
+        {
+          "command": "xlang.buildFile",
+          "when": "editorLangId == xlang"
+        },
+        {
+          "command": "xlang.checkFile",
+          "when": "editorLangId == xlang"
+        },
+        {
+          "command": "xlang.formatDocument",
+          "when": "editorLangId == xlang"
+        },
+        {
+          "command": "xlang.showLayout",
+          "when": "editorLangId == xlang"
+        },
+        {
+          "command": "xlang.showMIR",
+          "when": "editorLangId == xlang"
+        },
+        {
+          "command": "xlang.showHIR",
+          "when": "editorLangId == xlang"
+        }
       ]
     }
   },
