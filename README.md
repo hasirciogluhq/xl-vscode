@@ -189,9 +189,9 @@ bun install
 bun run compile      # -> out/extension.js
 bun run typecheck    # tsc --noEmit
 bun test             # tests of the modules without the VS Code API
-bun run test:integration  # the extension in a real VS Code with xl-lsp; needs xl and a toolchain
 bun run watch        # rebuild on change
 bun run package      # -> xlang-<version>.vsix
+bun run test:integration  # that .vsix installed into a clean VS Code, with xl-lsp; needs xl and a toolchain
 ```
 
 Press **F5** in VS Code to launch an Extension Development Host.
